@@ -2,41 +2,48 @@
 
 A **snapshot of right now**, not a history. Overwrite it at the end of each working session; keep it under one page. History lives in git, PRs and issues (see "Where things are recorded" below).
 
-_Last updated: 2026-11-23_
+_Last updated: 2026-11-29_
 
 ---
 
 ## Current milestone
-**M0: Engine + tests + solver**: core done (all §2 rules tested, solver runs on sample levels, level build step works). Only chores left before M1.
+**M1: Playable prototype.** All 10 world-1 levels are playable in the browser with the keyboard. Still needed for M1: a preview deploy URL, a Playwright smoke test, and ADRs for the renderer and level format (engineering.md §13).
 
 ## Done recently
-- PR #2: `packages/engine` (rules, 44 tests incl. property tests, 100% coverage).
-- PR #3: `packages/solver` + `pnpm solve <file>`.
-- PR #4: `packages/levels` (`pnpm levels:build` / `levels:check`, CI "Levels" step, golden replays) + 3 approved levels: w1-01 moving together (par 6), w1-02 walls separate crabs (par 5), w1-03 water is deadly (par 6).
+- PR #6: `apps/web` playable prototype (Vite + React + PixiJS, i18n). PR #7: home page added to M2.
+- PRs #8, #9, #11: world 1 complete, w1-04 to w1-10 (pars 5, 9, 10, 11, 14, 23, 26). The developer played every stored solution on localhost and each one wins.
+- Spec §10.1 (v0.4.5): world 1 uses only floor, walls, goals and water; **lava moves to world 2**; w1-05 to w1-10 are combination levels, with the 3-crab finales at w1-09 and w1-10.
+- PR #10: golden solutions no longer ship to players. `levels.json` (hash, par, map) is what the game imports; `solutions.json` is for tests/tools via `@crab-game/levels/golden`; lint blocks `apps/web` from importing it (spec §3.3, v0.4.6).
 
 ## In progress
 - Nothing.
 
 ## Next up
-1. Turn on branch protection for `main` in GitHub settings: PR required, required check "Typecheck, lint, test, build", up to date, no force-push, squash merge only.
-2. M0 chores: postmortem template (`docs/postmortems/`); GitHub labels + issue board (by hand on github.com).
-3. M1 start: `apps/web` (Vite + React + PixiJS) with i18n from the start, including level names: w1-01 "Moving together", w1-02 "Walls separate crabs", w1-03 "Water is deadly" (working titles; `nameKey`s are in the level files). Developer wants something playable soon, so a rough playable page early in M1 is welcome.
-4. More levels toward M1's 10: crabs block each other, then lava (spec §10.1). Design in chat with `pnpm solve` reports before committing.
+1. **Hosting:** Claude recommends Cloudflare Pages (free, no bandwidth cap, Git integration posts a preview URL on each PR, no secrets in the repo); the developer hasn't confirmed yet. Before setting it up, check Cloudflare's current docs (Pages vs Workers static assets). Then: an ADR in `docs/adr/`, mark it decided in spec §6.1 + §11, the developer connects the repo in the dashboard (build `pnpm build`, output `apps/web/dist`, Node from `.nvmrc`).
+2. Playwright smoke test (`pnpm e2e`): play w1-01 to a win; lose → restart. Add to CI.
+3. ADRs: renderer (PixiJS inside React) and level format (ASCII JSON + build step).
+4. Leftover M0 chores (by hand on github.com): branch protection on `main`, labels + issue board; postmortem template in `docs/postmortems/`.
+5. World 2 (lava) for M3. Lava intro drafts already exist: "Step around" (par 5, lava inland) and the w1-03 layout with lava instead of water; redesign when world 2 starts.
 
 ## Ideas parked
-- Level generator (random maps + solver filters, we curate). Agreed to revisit later (M4 content), not now.
+- Level generator (random maps + solver filters, we curate): revisit at M4.
+- Bridge level around par 18 between w1-08 (14) and w1-09 (23), if play-testing shows that jump is too steep.
 
 ## Blockers / waiting on
-- None. No `gh` CLI on purpose: the developer opens and squash-merges PRs on github.com; Claude pushes branches and drafts PR descriptions (title + body to paste). When squashing a multi-commit PR, set the commit title to the PR title (GitHub defaults to the branch name; #4 landed as `Feat/levels (#4)`).
+- The developer has to confirm the hosting provider.
+- No `gh` CLI on purpose: the developer opens and squash-merges PRs on github.com; Claude pushes branches and gives the PR title + body to paste. When squashing, set the commit title to the PR title.
 
 ## Context worth knowing
 - Stack: Vite + React + TypeScript; PixiJS inside React for the board only; pure TS rules engine shared by web and solver.
 - Launch = public static website on our own domain; no backend, accounts or leaderboards.
-- Developer is on Windows: LF line endings via `.gitattributes`; `core.autocrlf input`. pnpm installed globally via npm (corepack enable needs admin).
+- Level design: draft maps in chat, run `pnpm solve` on each, show the ASCII + solver report, commit once approved. Inland water (`~` not connected to the border) is invalid. Big open 3-crab maps quickly get par 20+.
+- After rebasing a level branch, regenerate `packages/levels/src/generated/` with `pnpm levels:build`. Git can merge the JSON without conflicts and still leave it in the wrong state.
+- Stacked PRs: after the base is squash-merged, use `git rebase --onto origin/main <old-base> <branch>`.
+- Developer is on Windows: LF line endings via `.gitattributes`; `core.autocrlf input`. pnpm installed globally via npm.
 - Install scripts of dependencies must be allowed/denied in `pnpm-workspace.yaml` (`allowBuilds`); esbuild is denied.
-- Tool versions pinned exactly. TypeScript held at 6.0.3 because typescript-eslint 8.x supports TS < 6.1.
-- pnpm enforces a minimum release age: pin versions at least a day or two old instead of adding `minimumReleaseAgeExclude` (pnpm adds it on its own when installing a too-new version; revert that).
-- Open questions are tracked in spec §11 (game name/domain, art style, hosting, swipe, timer formula, stars, launch channels).
+- Tool versions pinned exactly. TypeScript held at 6.0.3 because typescript-eslint 8.x supports TS < 6.1. pnpm enforces a minimum release age: pin versions a few days old.
+- The web build warns that the main JS chunk is over 500 kB (PixiJS); the size budget comes at M2.
+- Open questions: spec §11 (game name/domain, art style, hosting, swipe, timer formula, stars, launch channels).
 
 ---
 
