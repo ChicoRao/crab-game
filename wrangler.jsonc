@@ -1,0 +1,20 @@
+// Cloudflare Workers static-assets hosting (docs/adr/0001-hosting-cloudflare-workers.md).
+// The site is static files only: there is no Worker script (`main`), so no server code runs.
+// How deploys work and how to maintain them: docs/hosting.md.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // Must match the Worker's name in the Cloudflare dashboard, or Workers Builds fails.
+  "name": "crab-game",
+  "compatibility_date": "2026-11-29",
+  "assets": {
+    "directory": "./apps/web/dist",
+    // Unknown paths serve index.html, so a future client-side route still loads the app.
+    "not_found_handling": "single-page-application",
+  },
+  // Production lives at crab-game.<account-subdomain>.workers.dev until we pick a domain.
+  "workers_dev": true,
+  "preview_urls": true,
+  // Required for `wrangler preview` (one Preview per branch / PR). Empty: previews need no
+  // bindings or vars, because the site has none.
+  "previews": {},
+}

@@ -1,4 +1,4 @@
-# Crab Game: Game Design & Technical Spec (v0.4.6)
+# Crab Game: Game Design & Technical Spec (v0.4.7)
 
 _Status: draft. Items marked **[OPEN]** still need a decision. See §12 for the decision log._
 
@@ -219,8 +219,8 @@ crab-game/
 - **Input buffering:** a press during an animation is queued (max 1 queued), so fast players never lose inputs.
 
 ### 6.1 Hosting & domain
-- The game is built into **static files** (HTML, JS, images, sounds) and served from a static host with a global CDN: Vercel, Netlify or Cloudflare Pages. **[OPEN]** pick one.
-- **Own domain** (e.g. `<gamename>.com` / `.io` / `.games`), pointed at the host. HTTPS is automatic.
+- The game is built into **static files** (HTML, JS, images, sounds) and served from a static host with a global CDN: **Cloudflare Workers with static assets** (decided 2026-11-30, `docs/adr/0001-hosting-cloudflare-workers.md`; how it works: `docs/hosting.md`). No Worker script runs: the host only serves files.
+- **Own domain** (e.g. `<gamename>.com` / `.io` / `.games`), pointed at the host. HTTPS is automatic. The domain's DNS must be on Cloudflare (Workers custom domains need a Cloudflare zone); simplest is to register it with Cloudflare Registrar. Until then the site lives on a `workers.dev` address.
 - Players type the domain → the browser downloads the game → it runs entirely in their browser. All game logic runs on the player's device, so there is no game server to run, pay for or scale.
 - Discoverability at launch:
   - page title, description and keywords for search engines
@@ -334,7 +334,7 @@ No text tutorial. The first levels of world 1 each teach one idea, in order: mov
 ## 11. Open questions
 
 - [ ] Game name and art style / theme (the domain depends on the name)
-- [ ] Hosting provider (Vercel / Netlify / Cloudflare Pages)
+- [x] Hosting provider: Cloudflare Workers static assets (2026-11-30, see §12)
 - [ ] Swipe gestures: keep as optional or drop
 - [ ] Timer default formula (when a level has no `timeLimitSec`)
 - [ ] Star thresholds relative to par
@@ -363,5 +363,6 @@ No text tutorial. The first levels of world 1 each teach one idea, in order: mov
 | 2026-11-22 | Solver "dead end" = a stuck state (all crabs alive, no win reachable), not a losing move |
 | 2026-11-22 | First three levels approved: w1-01 moving together, w1-02 walls separate crabs, w1-03 water is deadly |
 | 2026-11-23 | Add a home page to M2, next to level select (both come after local save so they can show progress) |
+| 2026-11-30 | Hosting: Cloudflare Workers with static assets (not Pages, which Cloudflare no longer recommends for new sites). Merge to `main` deploys; every PR gets a preview URL. ADR 0001 |
 | 2026-11-25 | World 1 = floor, walls, goals and water only; lava moves to world 2 (was the 5th onboarding idea). w1-04 crabs block each other; w1-05 to w1-10 are combination levels; big 3-crab maps (par 20+) are the world 1 finales (w1-09, w1-10) |
 | 2026-11-25 | Golden solutions stay in the repo (the solver is public anyway, and golden replays need them) but are never shipped to players: separate `solutions.json`, web imports only the playable bundle |

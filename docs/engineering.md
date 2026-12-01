@@ -154,7 +154,8 @@ Also enabled: Dependabot or Renovate (grouped weekly updates), CodeQL scanning, 
 
 - Releases via **release-please**: reads Conventional Commits, opens a release PR with the version bump + `CHANGELOG.md`. Merge it → tag → production deploy.
 - Semantic versioning. Save-data schema changes require a migration and a minor or major bump.
-- **Rollback:** redeploy the previous release (one click on Vercel/Cloudflare). Document it in `docs/runbook.md`.
+- **Rollback:** redeploy the previous release (one click in the Cloudflare dashboard). Steps in `docs/hosting.md`.
+- **Until M3** there is no release flow yet: every merge to `main` deploys straight to the `workers.dev` site, which acts as staging. The staging/production split (release tag → own domain) is set up with release-please at M3 (`docs/hosting.md`, ADR 0001).
 - **Feature flags:** a typed config file (`flags.ts`) with per-environment values, e.g. `iceWorld`, `timerSetting`, `swipeControls`. Unfinished features merge behind a flag that's off in production.
 - Portal builds (if a portal is chosen) are separate build targets from the same commit, attached to the GitHub Release as artifacts.
 

@@ -2,6 +2,8 @@ packages:
   - apps/*
   - packages/*
 # Dependency install scripts must be approved one by one.
-# esbuild (via tsx): denied; its script only re-checks the platform binary, which pnpm installs anyway.
+# esbuild (via tsx, wrangler) and workerd (via wrangler): denied. Their scripts only re-check or
+# download the platform binary, which pnpm already installs as an optional dependency.
 allowBuilds:
   esbuild: false
+  workerd: false

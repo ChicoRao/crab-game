@@ -9,7 +9,8 @@
     },
     "build": {
       "dependsOn": ["^build"],
-      "outputs": ["dist/**"]
+      "outputs": ["dist/**"],
+      "env": ["WORKERS_CI_COMMIT_SHA", "WORKERS_CI_BRANCH"]
     }
   }
 }
